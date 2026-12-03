@@ -7,7 +7,10 @@ Thank you for contributing to ai-skills. Follow these guidelines to keep the lib
 1. Create a directory under `skills/<category>/<skill-name>/` using kebab-case names.
 2. Include all required files (see below).
 3. Add an entry to `skills/index.md`.
-4. Open a pull request with a clear description of what the skill does.
+4. Run `scripts/diderot-catalog.py` to list it in [`diderot-catalog.yaml`](diderot-catalog.yaml), the
+   catalog `diderot search` reads (needs PyYAML). CI fails the pull request if you forget; run it
+   again whenever a `name` or `description` changes.
+5. Open a pull request with a clear description of what the skill does.
 
 ## Required files for every skill
 
