@@ -41,6 +41,14 @@ diderot add oci://ghcr.io/sunix/skills/making-of --version latest
 diderot install
 ```
 
+This repository is also diderot's default catalog, so a skill can be found and added by name. The
+[`diderot-catalog.yaml`](diderot-catalog.yaml) at the root points `add` at the signed registry copy:
+
+```bash
+diderot search surge
+diderot add push-to-surge
+```
+
 Every skill's own README carries both forms — the registry source above and the git source pointing
 back here — plus the `diderot.yaml` entry to copy if you would rather declare it by hand.
 

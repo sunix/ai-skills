@@ -1,0 +1,4 @@
+# Read by diderot (https://github.com/sunix/diderot) when this repository is used as a catalog,
+# which it is by default. Every skill here is also published, signed, to this registry prefix as
+# <prefix>/<skill directory name>, so `diderot add <name>` declares the registry source.
+oci: ghcr.io/sunix/skills
