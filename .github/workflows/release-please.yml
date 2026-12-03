@@ -33,9 +33,13 @@ jobs:
   publish:
     needs: release-please
     if: needs.release-please.outputs.releases_created == 'true'
+    # A called workflow can only use the permissions its caller grants. push-skill-to-oci.yml signs
+    # with the runner's OIDC identity and asks for id-token: write; without it here, GitHub refuses
+    # the whole workflow at startup, release-please included, so nothing is tagged or published.
     permissions:
       contents: read
       packages: write
+      id-token: write
     uses: ./.github/workflows/push-skill-to-oci.yml
     with:
       paths: ${{ needs.release-please.outputs.paths_released }}
