@@ -41,12 +41,14 @@ diderot add oci://ghcr.io/sunix/skills/making-of --version latest
 diderot install
 ```
 
-This repository is also diderot's default catalog, so a skill can be found and added by name. The
-[`diderot-catalog.yaml`](diderot-catalog.yaml) at the root points `add` at the signed registry copy:
+This repository is also diderot's default catalog, so a skill can be found and added by name.
+[`diderot-catalog.yaml`](diderot-catalog.yaml) lists every skill with both sources, and `add`
+declares the signed registry one; `--git` takes the git one when the registry can't be reached:
 
 ```bash
 diderot search surge
-diderot add push-to-surge
+diderot add push-to-surge          # oci://ghcr.io/sunix/skills/push-to-surge, signed
+diderot add push-to-surge --git    # behind a firewall: git+https://github.com/sunix/ai-skills#…
 ```
 
 Every skill's own README carries both forms — the registry source above and the git source pointing
