@@ -1,0 +1,113 @@
+name: Publish skills to OCI registry
+
+# Publishes skill directories as OCI artifacts, each under its own semver tag plus a floating
+# `latest`, signed with this workflow's identity. Two ways in: called by the release workflow
+# after release-please cuts releases, or dispatched by hand (only once this file is on the
+# default branch: GitHub cannot dispatch a workflow that exists only on a branch).
+#
+# Why semver + `latest` and no floating `v1`: a major-only tag would duplicate what a
+# `^1.0.0` range already computes from the tag list, and it reads like a pin while actually
+# moving. `latest` cannot be misread, and diderot resolves it when a manifest omits `version:`.
+on:
+  workflow_call:
+    inputs:
+      paths:
+        description: 'JSON array of skill directories to publish, e.g. ["skills/documentation/making-of"]'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      skill_path:
+        description: "Path under skills/ (e.g. documentation/making-of). Leave empty for every skill."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+  # Lets the runner mint the OIDC token sigstore signs with. The caller must grant it too
+  # (see release-please.yml): a called workflow cannot get more than its caller gives, and
+  # GitHub then refuses the whole run at startup.
+  id-token: write
+
+env:
+  # Where the skills go: <REGISTRY>/<NAMESPACE>/<skill directory name>.
+  # ghcr.io needs nothing else: the workflow's own token logs in. Any other registry
+  # (Harbor, Artifactory, Nexus...) needs the REGISTRY_USERNAME and REGISTRY_PASSWORD secrets.
+  REGISTRY: ghcr.io
+  NAMESPACE: ${{ github.repository_owner }}/skills
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # diderot ships native binaries, so there is nothing to compile: the installer picks the
+      # right one and verifies its SHA-256. Set DIDEROT_VERSION=vX.Y.Z to pin a release.
+      - name: Install diderot
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/sunix/diderot/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - run: diderot --version
+
+      # Writes ~/.docker/config.json, which diderot's OCI client reads for registry auth.
+      - name: Log in to the registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ "$REGISTRY" = "ghcr.io" ]; then
+            echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            exit 0
+          fi
+          if [ -z "${REGISTRY_USERNAME:-}" ] || [ -z "${REGISTRY_PASSWORD:-}" ]; then
+            echo "::error::Publishing to $REGISTRY needs the REGISTRY_USERNAME and REGISTRY_PASSWORD secrets (Settings → Secrets and variables → Actions). Use a robot or service account allowed to push to $REGISTRY/$NAMESPACE."
+            exit 1
+          fi
+          echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USERNAME" --password-stdin
+
+      - name: Publish
+        env:
+          CALLED_PATHS: ${{ inputs.paths }}
+          SKILL_PATH: ${{ inputs.skill_path }}
+        run: |
+          set -euo pipefail
+          # OCI repository names must be lowercase; GitHub owners may not be.
+          base="$(printf '%s/%s' "$REGISTRY" "$NAMESPACE" | tr '[:upper:]' '[:lower:]')"
+
+          # Called by the release workflow: exactly the skills that were just released.
+          # Dispatched by hand: one skill, or every directory holding a SKILL.md.
+          if [ -n "${CALLED_PATHS:-}" ]; then
+            dirs="$(printf '%s' "$CALLED_PATHS" | python3 -c 'import json,sys; print("\n".join(json.load(sys.stdin)))')"
+          elif [ -n "${SKILL_PATH:-}" ]; then
+            dirs="skills/${SKILL_PATH}"
+          else
+            dirs="$(find skills -name SKILL.md -printf '%h\n' | sort)"
+          fi
+
+          {
+            echo "### Published to \`$base\`"
+            echo
+            echo "| skill | version |"
+            echo "|-------|---------|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          for dir in $dirs; do
+            [ -f "$dir/SKILL.md" ] || { echo "::error::no SKILL.md in $dir"; exit 1; }
+            [ -f "$dir/version.txt" ] || { echo "::error::no version.txt in $dir: release it with release-please first"; exit 1; }
+            name="$(basename "$dir")"
+            version="$(tr -d '[:space:]' < "$dir/version.txt")"
+            repo="$base/$name"
+
+            echo "==> $dir -> $repo:$version (and :latest)"
+            # --sign signs the skill's content digest with this workflow's identity and carries the
+            # sigstore bundle in the artifact, so a consumer who pins this workflow as the signer in
+            # diderot.yaml can verify it. One bundle covers both tags: it attests the content.
+            diderot push --sign "$dir" "$repo:$version"
+            diderot push --sign "$dir" "$repo:latest"
+            echo "| \`$name\` | \`$version\` |" >> "$GITHUB_STEP_SUMMARY"
+          done

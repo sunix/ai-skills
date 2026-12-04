@@ -37,3 +37,11 @@ skills:
     version bumps, release PRs, or changelog generation on a GitHub repository.
   oci: oci://ghcr.io/sunix/skills/release-please
   git: git+https://github.com/sunix/ai-skills#skills/github-actions/release-please
+- name: skills-repository
+  description: Turn a git repository into a skills repository whose agent skills are versioned one by
+    one with release-please, published as signed OCI artifacts (ghcr.io by default), listed in a diderot
+    catalog and usable as a Claude Code plugin marketplace. Use when the user wants to publish their own
+    skills, set up a skills repo, release skills with GitHub Actions, or make skills installable with
+    diderot.
+  oci: oci://ghcr.io/sunix/skills/skills-repository
+  git: git+https://github.com/sunix/ai-skills#skills/github-actions/skills-repository

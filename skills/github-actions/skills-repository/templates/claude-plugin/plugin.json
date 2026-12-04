@@ -1,0 +1,15 @@
+{
+  "name": "PLUGIN-NAME",
+  "description": "What these skills are for, in one sentence.",
+  "version": "1.0.0",
+  "author": {
+    "name": "AUTHOR",
+    "url": "https://github.com/OWNER"
+  },
+  "homepage": "https://github.com/OWNER/REPO",
+  "repository": "https://github.com/OWNER/REPO",
+  "license": "MIT",
+  "skills": [
+    "./skills/CATEGORY"
+  ]
+}

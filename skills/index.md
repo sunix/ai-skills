@@ -15,6 +15,7 @@ A complete list of available skills in this library. Search this file before cre
 | [pr-preview-surge](github-actions/pr-preview-surge/README.md) | Deploy a static site PR preview to Surge when a `/preview` comment is posted on a pull request |
 | [push-to-surge](github-actions/push-to-surge/README.md) | Deploy a static site to Surge automatically on every push to the `main` branch |
 | [release-please](github-actions/release-please/README.md) | Automate versioning and GitHub Releases using release-please and Conventional Commits |
+| [skills-repository](github-actions/skills-repository/README.md) | Turn a repository into a skills repository: per-skill releases, signed OCI artifacts, a diderot catalog and a Claude Code plugin marketplace |
 
 ## Webapp
 
