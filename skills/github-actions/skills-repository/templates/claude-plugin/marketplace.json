@@ -1,0 +1,19 @@
+{
+  "name": "MARKETPLACE-NAME",
+  "owner": {
+    "name": "AUTHOR",
+    "url": "https://github.com/OWNER"
+  },
+  "metadata": {
+    "description": "What these skills are for, in one sentence.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "PLUGIN-NAME",
+      "source": "./",
+      "description": "All skills of this repository.",
+      "category": "productivity"
+    }
+  ]
+}

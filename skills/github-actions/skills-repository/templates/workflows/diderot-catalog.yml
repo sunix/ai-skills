@@ -1,0 +1,23 @@
+name: diderot catalog
+
+# diderot-catalog.yaml is generated from every SKILL.md. A skill added, renamed or re-described
+# without regenerating it would be missing from `diderot search`, or listed under its old
+# description, and nobody would notice: this check makes the pull request say so.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  up-to-date:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python3 scripts/diderot-catalog.py --check
