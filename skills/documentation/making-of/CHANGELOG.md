@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/sunix/ai-skills/compare/making-of-v1.5.0...making-of-v1.6.0) (2026-12-04)
+
+
+### Features
+
+* **making-of:** a hands-on mode where the human types and the agent guides ([#51](https://github.com/sunix/ai-skills/issues/51)) ([65677ca](https://github.com/sunix/ai-skills/commit/65677ca1afc6b2cbacc3d6cf9c1258dff1166c32)), closes [#42](https://github.com/sunix/ai-skills/issues/42)
+
 ## [1.5.0](https://github.com/sunix/ai-skills/compare/making-of-v1.4.0...making-of-v1.5.0) (2026-09-18)
 
 
