@@ -48,6 +48,17 @@ When the session created several files, give the **tour of the machinery**: ever
 
 Update the `*Last updated:*` date. Never rewrite or delete past sections — a reversed conclusion gets a new section saying so.
 
+## Hands-on mode: the human types, you guide
+
+When the author is **following** something by hand (a lab, a tutorial, a workshop), the material is what happened in their terminal, and you rarely see it unless it is recorded. Switch to this mode when they say they are doing a lab or a tutorial, or ask you to guide them through one. Full instructions: [prompt.md](prompt.md#hands-on-mode-the-human-types-you-guide).
+
+- **Record each section.** Copy [templates/lab.sh](templates/lab.sh) to the repository root: `./lab.sh NN-slug` runs the section in tmux with asciinema inside the pane. `peek` reads the live screen, and `dump` turns the cast into text.
+- **Coach in a loop.** For each step, say exactly what to type, adapted to their setup, and what the output should look like. Then `./lab.sh peek` and check the result against that before the next step. On a mismatch, say what went wrong and what to type to fix it, still inside the recording, so the fix is part of the story.
+- **Proof is a validation script.** Each section gets a `NN-slug/validate.sh` from [templates/validate.sh](templates/validate.sh), which checks the material's acceptance criteria with the exact names later sections use. A check retyped by hand can carry the same typo as the command it checks. Ask for it red, then green, on the same state, inside the recording, before calling a section done.
+- **Notes as you go.** Capture decisions, quotes and links in `.making-of/notes/<section>.md` during the session. The entry is written at the end from notes, dump and conversation, and quotes the real trimmed output, not what the conversation says happened.
+- **One entry per section.** Open each entry on the section's acceptance criteria. Add a table of deviations from the original material (another tool, another version), with sources.
+- **Audit before committing a cast.** History navigation echoes unrelated commands and personal paths into the recording. Run `./lab.sh audit <section>`, then `./lab.sh scrub <section> '<text>'` for each hit, then audit again.
+
 ## Style rules
 
 Blog style: narrative prose meant to be read, section titles as hooks not labels, never a changelog or commit list. First person, past tense, honest, no marketing tone. Concrete: link real PRs/issues, quote measured numbers.

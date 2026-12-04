@@ -50,6 +50,20 @@ Formal docs explain **what** the project is. A making-of records **how it came t
 
 Start with the single document. Split only when a section boundary is natural (a milestone shipped) **and** the file no longer reads in one sitting.
 
+## Hands-on mode (labs, tutorials, workshops)
+
+When the human types and the agent guides, the journal's material is the terminal, so the skill records it. [templates/lab.sh](templates/lab.sh) runs each section of the session in tmux, with asciinema inside the pane:
+
+| Command | What it does |
+|---------|--------------|
+| `./lab.sh NN-slug` | start or resume a section; one cast per section in `.making-of/casts/` |
+| `./lab.sh peek` | print the live screen, which the agent reads to check each step |
+| `./lab.sh dump NN-slug` | the cast as plain text in `.making-of/logs/`, the source for the entry |
+| `./lab.sh audit NN-slug` | list paths outside the repository found in the cast |
+| `./lab.sh scrub NN-slug '<text>'` | replace a text in every event of the cast |
+
+Needs `tmux`, `asciinema` (2.x or 3.x) and `python3`. The agent says what to type and what to expect, reads the screen, and checks before the next step. Each section's proof is a `validate.sh` ([template](templates/validate.sh)) run red then green inside the recording. See [examples/hands-on-lab.md](examples/hands-on-lab.md).
+
 ## Content rules
 
 - **Blog style.** Narrative prose with full sentences and section titles that read like hooks, not labels — text that could be published as a blog post as-is. Never a changelog or a bullet list of commits.
