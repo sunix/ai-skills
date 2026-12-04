@@ -1,8 +1,8 @@
 {
-  "skills/documentation/making-of": "1.5.0",
+  "skills/documentation/making-of": "1.6.0",
   "skills/github-actions/pr-preview-surge": "1.1.0",
   "skills/github-actions/push-to-surge": "1.1.0",
   "skills/github-actions/release-please": "1.2.0",
-  "skills/github-actions/skills-repository": "1.0.0",
+  "skills/github-actions/skills-repository": "1.1.0",
   "skills/webapp/github-star-button": "1.1.0"
 }
