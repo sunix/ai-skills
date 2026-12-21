@@ -14,4 +14,8 @@ Commit my current changes and prepare a pull request, but **do not push**: I pus
 6. Open the pull request (GitHub) or merge request (GitLab) against the default branch, using the first available of: `gh pr create`, `glab mr create`, a connected GitHub/GitLab MCP server, or else give me the compare URL with the title and body to paste. Check first that one does not already exist. Title: the commit subject. Body: summary, why, changes, how it was tested (only what was actually run).
 7. Reply with the PR/MR URL.
 
-Use the scripts in this skill's `templates/` directory: `detect-forge.sh` to find the forge and the usable CLI, `wait-for-push.sh` to watch the remote.
+If a PR/MR already exists for the branch: when it is open, add a commit (never rewrite it), do not open a second one, give its URL and propose a new title or description only if the scope changed; when it is merged or closed, do not reuse the branch, start a new one from the up-to-date default branch.
+
+If the PR/MR conflicts with its target: fetch, rebase onto `origin/<default>` (or merge, if that is the repository's habit), resolve by intent (keep both sides of lists and manifests, regenerate generated files, ask me when both sides changed the same logic), re-run the checks, keep the `Signed-off-by:` trailers, then hand me the same confirmed block with `git push --force-with-lease`, never plain `--force`. Watch for the push and confirm the PR/MR no longer conflicts.
+
+Use the scripts in this skill's `templates/` directory: `detect-forge.sh` to find the forge and the usable CLI, `pr-state.sh` to find an existing PR/MR and its conflicts, `wait-for-push.sh` to watch the remote.

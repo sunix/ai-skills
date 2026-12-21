@@ -24,6 +24,15 @@ Or as part of the Claude Code plugin: `/ai-skills:commit-manpush-pr`.
 | 5 | **you** | paste, review, push |
 | 6 | agent | notices the push (you say so, or it polls `git ls-remote`) |
 | 7 | agent | opens the PR/MR with `gh`, `glab`, an MCP server, or gives you the URL |
+| 8 | agent | on a conflict: rebases locally, hands you a confirmed `--force-with-lease` push, checks the PR/MR is clean |
+
+### When a PR/MR already exists for the branch
+
+| State | What the agent does |
+|-------|---------------------|
+| open | adds a commit to the branch (no rewrite), does not open a second PR/MR, gives its URL; proposes a new title/description only if the scope changed |
+| merged or closed | does not reuse the branch: creates a new one from the up-to-date default branch and carries the work over |
+| none | creates it |
 
 ## PR/MR tool selection
 
@@ -43,6 +52,7 @@ Self-hosted forges: log the CLI in to that host (`gh auth login --hostname ghe.e
 |------|------|
 | [templates/wait-for-push.sh](templates/wait-for-push.sh) | polls `git ls-remote` until the remote branch equals local HEAD; read-only, 30 min timeout |
 | [templates/detect-forge.sh](templates/detect-forge.sh) | prints forge, host, `owner/repo`, default branch, and `gh`/`glab` readiness |
+| [templates/pr-state.sh](templates/pr-state.sh) | prints whether the branch has a PR/MR (`none`/`open`/`merged`/`closed`), its URL and whether it conflicts |
 | [templates/handover.md](templates/handover.md) | the copy-paste block given to you after the commit |
 | [templates/pr-body.md](templates/pr-body.md) | the PR/MR description |
 
@@ -51,5 +61,6 @@ Self-hosted forges: log the CLI in to that host (`gh auth login --hostname ghe.e
 - The push is guarded by a `[y/N]` prompt shown after the full diff: pasting the block never pushes by itself.
 - `-s` adds a `Signed-off-by:` trailer (DCO). It is not a cryptographic signature; for that, configure `commit.gpgsign` (or SSH signing) in git and it applies on top.
 - In a release-please monorepo the commit scope must be the package's component: it decides which package is bumped.
+- After a rebase the push is `--force-with-lease`, still behind the `[y/N]` prompt: it refuses if someone else pushed to the branch meanwhile.
 - If you push a different commit than the one the agent made, the watcher says so and keeps waiting; no PR is opened on a branch that does not match.
 - The agent never uses `--no-verify` nor amends a commit you may already have pushed.

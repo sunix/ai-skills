@@ -70,3 +70,34 @@ glab mr create --target-branch main --source-branch fix/null-token \
   --title "fix(auth): handle a missing token without throwing" \
   --description "$(cat /tmp/mr-body.md)" --yes
 ```
+
+## Later: the PR conflicts
+
+A release PR merged on `main` meanwhile bumped a line next to ours in `.release-please-manifest.json`.
+
+```bash
+$ templates/pr-state.sh /home/jane/src/webapp fix/null-token github
+state=open
+url=https://github.com/jane/webapp/pull/42
+base=main
+conflicts=yes
+$ git fetch origin && git rebase origin/main
+CONFLICT (content): Merge conflict in .release-please-manifest.json
+# keep both: the release's "1.6.0" bump and our new entry
+$ git add .release-please-manifest.json && GIT_EDITOR=true git rebase --continue
+$ git log --format=%(trailers) origin/main..HEAD | grep Signed-off-by
+Signed-off-by: Jane Doe <jane@example.com>
+```
+
+Handed over to the human:
+
+```bash
+cd /home/jane/src/webapp
+git --no-pager log --oneline origin/main..HEAD
+git --no-pager diff --stat origin/main...HEAD
+git diff origin/main...HEAD; \
+  printf 'Force-push (with lease) fix/null-token to origin? [y/N] '; read -r ok; \
+  if [ "$ok" = y ]; then git push --force-with-lease origin fix/null-token; else echo 'not pushed'; fi
+```
+
+After the push, `pr-state.sh` says `conflicts=no` and `gh pr checks 42` is green.

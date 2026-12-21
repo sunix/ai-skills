@@ -14,4 +14,9 @@ git diff origin/<default>...HEAD; \
   if [ "$ok" = y ]; then git push -u origin <branch>; else echo 'not pushed'; fi
 ```
 
+<!-- After a rebase (step 7), the last two lines become:
+  printf 'Force-push (with lease) <branch> to origin? [y/N] '; read -r ok; \
+  if [ "$ok" = y ]; then git push --force-with-lease origin <branch>; else echo 'not pushed'; fi
+-->
+
 Tell me when it is pushed, or I am watching `origin/<branch>` and will open the <PR|MR> as soon as it matches `<short-sha>`.
