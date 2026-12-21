@@ -10,11 +10,14 @@
 #   default_branch=main
 #   gh=ready            # ready | unauthenticated | missing
 #   glab=missing
+#   tea=missing
 #
-# forge is github or gitlab when the host says so (github.com, gitlab.com, or a host whose
-# name contains "github"/"gitlab"), else it asks the authenticated CLIs, else "unknown".
+# forge is github, gitlab or forgejo (Forgejo and Gitea: codefloe.com, codeberg.org...):
+# from the host name first (github.com, gitlab.com, codeberg.org, codefloe.com, or a host whose
+# name contains github/gitlab/forgejo/gitea), else from the authenticated CLIs, else by asking
+# the host's /api/v1/version (Forgejo and Gitea answer it), else "unknown".
 # Self-hosted forges need the CLI logged in to that host (gh auth login --hostname ...,
-# glab auth login --hostname ...).
+# glab auth login --hostname ..., tea login add --url https://...).
 set -euo pipefail
 
 repo=${1:?usage: detect-forge.sh <repo-dir> [remote]}
@@ -41,14 +44,21 @@ cli_state() { # <cli> <host>
 }
 gh_state=$(cli_state gh "$host")
 glab_state=$(cli_state glab "$host")
+# tea has no `auth status`: it is ready when one of its logins points at this host.
+if ! command -v tea >/dev/null 2>&1; then tea_state=missing
+elif tea login list -o simple 2>/dev/null | awk '{print $2}' | grep -qE "^https?://$host(:[0-9]+)?/?$"; then tea_state=ready
+else tea_state=unauthenticated; fi
 
 case "$host" in
   *github*) forge=github ;;
   *gitlab*) forge=gitlab ;;
+  codeberg.org|codefloe.com|*forgejo*|*gitea*) forge=forgejo ;;
   *) if   [[ $gh_state == ready ]];   then forge=github
      elif [[ $glab_state == ready ]]; then forge=gitlab
+     elif [[ $tea_state == ready ]];  then forge=forgejo
+     elif curl -fsS --max-time 5 "https://$host/api/v1/version" 2>/dev/null | grep -q '"version"'; then forge=forgejo
      else forge=unknown; fi ;;
 esac
 
-printf 'forge=%s\nhost=%s\npath=%s\ndefault_branch=%s\ngh=%s\nglab=%s\n' \
-  "$forge" "$host" "$path" "$default_branch" "$gh_state" "$glab_state"
+printf 'forge=%s\nhost=%s\npath=%s\ndefault_branch=%s\ngh=%s\nglab=%s\ntea=%s\n' \
+  "$forge" "$host" "$path" "$default_branch" "$gh_state" "$glab_state" "$tea_state"

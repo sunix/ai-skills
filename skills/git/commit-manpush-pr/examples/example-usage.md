@@ -101,3 +101,23 @@ git diff origin/main...HEAD; \
 ```
 
 After the push, `pr-state.sh` says `conflicts=no` and `gh pr checks 42` is green.
+
+## On Codefloe (Forgejo)
+
+Same flow; only the forge commands change. `tea` is logged in to codefloe.com once (`tea login add --name codefloe --url https://codefloe.com --token <token>`).
+
+```bash
+$ templates/detect-forge.sh /home/jane/src/erasmus
+forge=forgejo
+host=codefloe.com
+path=jane/erasmus
+default_branch=main
+gh=unauthenticated
+glab=missing
+tea=ready
+$ templates/pr-state.sh /home/jane/src/erasmus fix/null-token forgejo
+state=none
+$ tea pulls create --remote origin --base main --head fix/null-token \
+    --title "fix(auth): handle a missing token without throwing" \
+    --description "$(cat /tmp/pr-body.md)"
+```

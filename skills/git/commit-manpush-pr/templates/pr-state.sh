@@ -1,22 +1,27 @@
 #!/usr/bin/env bash
-# Say whether a branch already has a pull request (GitHub, gh) or merge request (GitLab, glab),
-# its state and whether it conflicts with its target. Read-only.
+# Say whether a branch already has a pull request (GitHub with gh, Forgejo/Gitea with tea) or a
+# merge request (GitLab with glab), its state and whether it conflicts with its target.
+# Read-only, except that for Forgejo it fetches the two branches into origin/* refs.
 #
-#   pr-state.sh <repo-dir> <branch> <github|gitlab>
+#   pr-state.sh <repo-dir> <branch> <github|gitlab|forgejo>
 #
 # Prints key=value lines:
 #   state=none|open|merged|closed
 #   url=<web url>             (when state != none)
 #   conflicts=yes|no|unknown  (unknown: the forge has not computed it yet; ask again in a few seconds)
+#                             For Forgejo it is computed locally with git: Forgejo's own
+#                             `mergeable` flag is false for reasons other than conflicts.
 #   base=<target branch>
 #
 # Exit 0 on success, 1 when the CLI is missing or fails. Without a CLI, use the forge's MCP server
-# (GitHub: list pull requests by head; GitLab: list merge requests by source_branch) for the same facts.
+# (GitHub: list pull requests by head; GitLab: list merge requests by source_branch; Forgejo:
+# list pull requests and match head) for the same facts.
 set -euo pipefail
 
-repo=${1:?usage: pr-state.sh <repo-dir> <branch> <github|gitlab>}
-branch=${2:?usage: pr-state.sh <repo-dir> <branch> <github|gitlab>}
-forge=${3:?usage: pr-state.sh <repo-dir> <branch> <github|gitlab>}
+usage='usage: pr-state.sh <repo-dir> <branch> <github|gitlab|forgejo>'
+repo=${1:?$usage}
+branch=${2:?$usage}
+forge=${3:?$usage}
 cd "$repo"
 
 case "$forge" in
@@ -50,6 +55,33 @@ status = m.get("detailed_merge_status", "")
 conflicts = "yes" if c or status == "conflict" else ("unknown" if status in ("checking", "unchecked", "preparing") else "no")
 for k, v in (("state", state), ("url", m.get("web_url")), ("base", m.get("target_branch")), ("conflicts", conflicts)):
     print(f"{k}={v}")'
+    ;;
+  forgejo)
+    # tea finds the login from the remote's host (`tea login add` once per instance).
+    out=$(tea pulls list --remote origin --state all --limit 50 \
+            --fields index,head,base,state,url,created -o json 2>/dev/null) || {
+      echo "tea failed (is there a tea login for this host?)" >&2; exit 1; }
+    found=$(BRANCH="$branch" python3 -c '
+import json, os, sys
+prs = [p for p in json.load(sys.stdin) or [] if p.get("head") == os.environ["BRANCH"]]
+prs.sort(key=lambda p: int(p["index"]), reverse=True)  # newest first...
+prs.sort(key=lambda p: p.get("state") != "open")       # ...an open one first (stable sort)
+if prs:
+    p = prs[0]
+    for k in ("state", "url", "base"):
+        print(f"{k}={p.get(k)}")' <<<"$out")
+    if [[ -z "$found" ]]; then echo "state=none"; exit 0; fi
+    echo "$found"
+    [[ "$found" == state=open* ]] || { echo "conflicts=unknown"; exit 0; }
+    base=$(sed -n 's/^base=//p' <<<"$found")
+    if ! git fetch -q origin "$base" "$branch" 2>/dev/null; then echo "conflicts=unknown"; exit 0; fi
+    ours="origin/$base" theirs="origin/$branch"
+    if git merge-tree -h 2>&1 | grep -q -- --write-tree; then   # git >= 2.38
+      git merge-tree --write-tree "$ours" "$theirs" >/dev/null 2>&1 && echo "conflicts=no" || echo "conflicts=yes"
+    else                                                         # older git: legacy form
+      git merge-tree "$(git merge-base "$ours" "$theirs")" "$ours" "$theirs" | grep -q '^+<<<<<<<' \
+        && echo "conflicts=yes" || echo "conflicts=no"
+    fi
     ;;
   *) echo "unknown forge: $forge" >&2; exit 1 ;;
 esac
