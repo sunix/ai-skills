@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/sunix/ai-skills/compare/making-of-v1.6.0...making-of-v1.7.0) (2026-12-21)
+
+
+### Features
+
+* **making-of:** link the entry from the PR/MR description ([#55](https://github.com/sunix/ai-skills/issues/55)) ([48dea17](https://github.com/sunix/ai-skills/commit/48dea17144270fe52218ffd96135c0e04b881b36))
+
 ## [1.6.0](https://github.com/sunix/ai-skills/compare/making-of-v1.5.0...making-of-v1.6.0) (2026-12-04)
 
 
