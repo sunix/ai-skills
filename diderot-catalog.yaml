@@ -6,6 +6,14 @@
 # `diderot add` declares by default; `git` is the same skill in this repository, for whoever cannot
 # reach the registry (`diderot add <name> --git`).
 skills:
+- name: commit-manpush-pr
+  description: Commit the current changes with a signed-off (git commit -s) Conventional Commits message,
+    hand the human copy-paste commands to review the diff and push the branch themselves, then, once the
+    push is confirmed or detected, open the pull request or merge request with gh, glab or an available
+    MCP server. Use when the user wants to commit and open a PR/MR but push manually, says "commit, I'll
+    push", or asks for a manual-push PR flow.
+  oci: oci://ghcr.io/sunix/skills/commit-manpush-pr
+  git: git+https://github.com/sunix/ai-skills#skills/git/commit-manpush-pr
 - name: github-star-button
   description: Add a GitHub star button with a live star count to a web page, using plain JavaScript and
     the public GitHub API. Use when the user wants to display a repository's star count or a "Star on
