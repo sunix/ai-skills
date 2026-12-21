@@ -8,6 +8,12 @@ A complete list of available skills in this library. Search this file before cre
 |-------|-------------|
 | [making-of](documentation/making-of/README.md) | Maintain a first-person making-of journal recording how a project is built — decisions, dead ends, and reversals — updated at the end of each AI-assisted session |
 
+## Git
+
+| Skill | Description |
+|-------|-------------|
+| [commit-manpush-pr](git/commit-manpush-pr/README.md) | Commit with `git commit -s` and a Conventional Commits message, hand over copy-paste commands to review the diff and push yourself, then open the PR/MR with `gh`, `glab` or MCP |
+
 ## GitHub Actions
 
 | Skill | Description |

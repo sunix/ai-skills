@@ -6,6 +6,10 @@
       "release-type": "simple",
       "component": "making-of"
     },
+    "skills/git/commit-manpush-pr": {
+      "release-type": "simple",
+      "component": "commit-manpush-pr"
+    },
     "skills/github-actions/pr-preview-surge": {
       "release-type": "simple",
       "component": "pr-preview-surge"

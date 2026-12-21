@@ -12,6 +12,7 @@
   "skills": [
     "./skills/github-actions",
     "./skills/webapp",
-    "./skills/documentation"
+    "./skills/documentation",
+    "./skills/git"
   ]
 }
