@@ -10,6 +10,7 @@ Requirements:
 
 - Trigger on `issue_comment` created events.
 - Run only when the comment body contains `/preview` and the comment is on a pull request (not a plain issue).
+- Before anything else, check in a separate `authorize` job that the comment author has write access to the repository, with `github.rest.repos.getCollaboratorPermissionLevel` (accept `admin` and `write` only). The preview job must depend on it and be skipped otherwise. `issue_comment` workflows run with the repository's secrets, so without this check anyone who can comment could run their pull request's code next to `SURGE_TOKEN`. Do not rely on `author_association`: in an organization, a member does not necessarily have write access.
 - Resolve the PR number from the event payload and validate that it is numeric.
 - Post an "in progress" comment on the PR immediately, capturing the comment ID so it can be updated later.
 - Check out the PR merge ref (`refs/pull/{PR_NUMBER}/merge`) so the preview reflects the merged state.
