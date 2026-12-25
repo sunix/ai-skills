@@ -6,7 +6,7 @@ Use this skill when you want reviewers to be able to trigger a live preview of a
 
 ## Triggering a preview
 
-Post this comment on any open pull request:
+With write access to the repository, post this comment on any open pull request:
 
 ```
 /preview

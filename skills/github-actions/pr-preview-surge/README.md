@@ -35,7 +35,7 @@ Give reviewers a live preview URL for every pull request with a single comment. 
 ## What it does
 
 1. Listens for `issue_comment` events on pull requests.
-2. Runs when the comment body contains `/preview`.
+2. Runs when the comment body contains `/preview` and its author has write access to the repository.
 3. Resolves the PR number and validates it is numeric.
 4. Posts an "in progress" comment immediately so reviewers know a deployment has started.
 5. Checks out the PR merge ref (`refs/pull/{number}/merge`).
@@ -51,7 +51,7 @@ Give reviewers a live preview URL for every pull request with a single comment. 
 /preview
 ```
 
-Post this as a comment on any open pull request. The workflow runs whenever the comment body contains `/preview`.
+Post this as a comment on any open pull request. The preview runs when the comment body contains `/preview` and its author has write access to the repository. Comments from anyone else are ignored.
 
 ## Required secret
 
@@ -99,7 +99,7 @@ https://pr-42-sciam-preview.surge.sh
 | Surge subdomain prefix | Replace `sciam-preview` in the `DEPLOY_DOMAIN` variable inside the **Deploy to Surge** step |
 | Build command | Replace `bundle exec jekyll build` in the **Build** step |
 | Publish directory | Replace `_site` in the **Deploy** step with your build output directory |
-| Trigger phrase | Replace `/preview` in the `contains(...)` condition on the job |
+| Trigger phrase | Replace `/preview` in the `contains(...)` condition on the `authorize` job |
 
 ## Adapting for non-Jekyll sites
 
@@ -122,6 +122,9 @@ Replace the **Install dependencies** and **Build** steps with the commands for y
 
 ## Security considerations
 
+- Only people with write access can start a preview. The `authorize` job asks GitHub for the comment author's permission, and a failed check blocks the preview. Keep this job when you adapt the workflow: `issue_comment` workflows run with the repository's secrets, and anyone can comment on a public pull request.
+- The check covers who starts the preview, not what is built. The pull request's code still runs in the job that holds `SURGE_TOKEN`, so review an external contributor's changes before commenting `/preview`.
+- **Workflows copied from version 1.1.0 or earlier do not have this check.** Add the `authorize` job to them, or copy the template again, then replace the `SURGE_TOKEN`.
 - The workflow uses the `issue_comment` trigger and checks out the PR merge ref, which represents the PR branch already merged with the base branch.
 - `SURGE_TOKEN` is passed via `env:` and never echoed in logs.
 - Concurrency is scoped per-PR to prevent overlapping deployments.
