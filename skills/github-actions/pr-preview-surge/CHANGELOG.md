@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/sunix/ai-skills/compare/pr-preview-surge-v1.1.0...pr-preview-surge-v1.1.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **pr-preview-surge:** require write access to trigger a preview ([#57](https://github.com/sunix/ai-skills/issues/57)) ([52a55cc](https://github.com/sunix/ai-skills/commit/52a55cc8ac4a2a9ca0ce249380a47a86553e2fed))
+
 ## [1.1.0](https://github.com/sunix/ai-skills/compare/pr-preview-surge-v1.0.0...pr-preview-surge-v1.1.0) (2026-08-24)
 
 
